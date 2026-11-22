@@ -118,3 +118,9 @@
 - **撰寫程式**：在 Claude 的協助下完成各個函式的實作
 - **測試**：Claude 協助撰寫自動測試，我則在自己的電腦上用 Processing 執行並截圖
 - **撰寫 README**：README 的架構和演算法說明由 Claude 協助整理
+
+## 發現：Retina 螢幕的像素錯位
+
+第一次在 Mac 上執行時，圖形被壓扁、擠到畫面上方，還在右邊的面板上多出一份複製。
+
+原因是 Processing 4 在 Retina 螢幕上預設使用 2 倍像素密度，`pixels[]` 的實際大小會變成 2000 × 1200，但 `drawPoint` 用 `y * width + x`（width = 1000）計算位置，每個點都寫到錯的地方。在 `setup()` 加上 `pixelDensity(1)` 固定成 1 倍密度後，畫面就正常了。
