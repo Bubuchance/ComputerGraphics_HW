@@ -115,8 +115,8 @@ public class GouraudVertexShader extends VertexShader {
 public class GouraudFragmentShader extends FragmentShader {
     Vector4 main(Object[] varying) {
         Vector3 position = (Vector3) varying[0];
-        Vector3 color = (Vector3) varying[1];
-        return new Vector4(color.x, color.y, color.z, 1.0);
+        Vector3 vColor = (Vector3) varying[1];
+        return new Vector4(vColor.x, vColor.y, vColor.z, 1.0);
     }
 }
 
