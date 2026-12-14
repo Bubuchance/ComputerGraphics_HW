@@ -13,13 +13,13 @@ class Mesh {
             if (line.indexOf("# ")!=-1) {
                 continue;
             } else if (line.indexOf("v ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 verts.add(new Vector3(float(s[1]), float(s[2]), float(s[3])));
             } else if (line.indexOf("vt ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 uvs.add(new Vector3(float(s[1]), float(s[2]), 0));
             } else if (line.indexOf("vn ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 normals.add(new Vector3(float(s[1]), float(s[2]), float(s[3])));
             } else if (line.indexOf("c ")!=-1) {
                 int a, b, c=0;
@@ -29,7 +29,7 @@ class Mesh {
                     b=v_ix-1;
                     c=v_ix;
                 } else {
-                    String[] s=line.split(" ");
+                    String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                     a=int(s[1]);
                     b=int(s[2]);
                     c=int(s[3]);
@@ -59,7 +59,7 @@ class Mesh {
                 boolean wild=line.charAt(2)=='*';
                 boolean wild2=line.charAt(3)=='*';
                 boolean isQuad=false;
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 if (wild) {
                 } else if (num_slashes==0) {
                     isQuad= s.length==5;

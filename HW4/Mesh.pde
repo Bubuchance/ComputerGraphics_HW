@@ -14,13 +14,13 @@ class Mesh {
             if (line.indexOf("# ")!=-1) {
                 continue;
             } else if (line.indexOf("v ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 verts.add(new Vector3(float(s[1]), float(s[2]), float(s[3])));
             } else if (line.indexOf("vt ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 uvs.add(new Vector3(float(s[1]), float(s[2]), 0));
             } else if (line.indexOf("vn ")!=-1) {
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 normals.add(new Vector3(float(s[1]), float(s[2]), float(s[3])));
             } else if (line.indexOf("c ")!=-1) {
                 int a, b, c=0;
@@ -30,7 +30,7 @@ class Mesh {
                     b=v_ix-1;
                     c=v_ix;
                 } else {
-                    String[] s=line.split(" ");
+                    String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                     a=int(s[1]);
                     b=int(s[2]);
                     c=int(s[3]);
@@ -57,10 +57,11 @@ class Mesh {
 
                 int a=0, b=0, c=0, d=0;
                 int at=0, bt=0, ct=0, dt=0;
+                int an=0, bn=0, cn=0, dn=0;   // 法向量編號（0 代表沒有，改用頂點編號）
                 boolean wild=line.charAt(2)=='*';
                 boolean wild2=line.charAt(3)=='*';
                 boolean isQuad=false;
-                String[] s=line.split(" ");
+                String[] s=line.trim().split("\\s+");  // 修正：允許多個空白（cat.obj 是「v  x y z」）
                 if (wild) {
                 } else if (num_slashes==0) {
                     isQuad= s.length==5;
@@ -106,10 +107,13 @@ class Mesh {
                     } else {
                         a=int(s[1]);
                         at=int(s[2]);
+                        an=int(s[3]);
                         b=int(s[4]);
                         bt=int(s[5]);
+                        bn=int(s[6]);
                         c=int(s[7]);
                         ct=int(s[8]);
+                        cn=int(s[9]);
                     }
                 } else if (num_slashes==8) {
                     isQuad=true;
@@ -127,19 +131,25 @@ class Mesh {
                         at=int(s[2]);
                         b=int(s[4]);
                         bt=int(s[5]);
+                        an=int(s[3]);
+                        bn=int(s[6]);
                         c=int(s[7]);
                         ct=int(s[8]);
+                        cn=int(s[9]);
                         d=int(s[10]);
                         dt=int(s[11]);
+                        dn=int(s[12]);
                     }
                 } else {
                     continue;
                 }
 
 
-                addFace(a, at, b, bt, c, ct);
+                // 修正：obj 的法向量有自己的編號（f 頂點/UV/法向量），要用它來取法向量
+                if (an == 0) { an = a; bn = b; cn = c; dn = d; }
+                addFace(a, at, an, b, bt, bn, c, ct, cn);
                 if (isQuad) {
-                    addFace(a, at, c, ct, d, dt);
+                    addFace(a, at, an, c, ct, cn, d, dt, dn);
                 }
             }
         }
@@ -223,7 +233,10 @@ class Mesh {
     }
 
 
-    void addFace(int a, int at, int b, int bt, int c, int ct) {
+    void addFace(int a, int at, int an, int b, int bt, int bn, int c, int ct, int cn) {
+        an-=1;
+        bn-=1;
+        cn-=1;
         a-=1;
         b-=1;
         c-=1;
@@ -243,9 +256,9 @@ class Mesh {
                 normal[i]=n;
             }
         }else{
-            normal[0] = (a >= 0 && a < normals.size()) ? normals.get(a) : new Vector3(0, 0, 0);
-            normal[1] = (b >= 0 && b < normals.size()) ? normals.get(b) : new Vector3(0, 0, 0);
-            normal[2] = (c >= 0 && c < normals.size()) ? normals.get(c) : new Vector3(0, 0, 0);
+            normal[0] = (an >= 0 && an < normals.size()) ? normals.get(an) : new Vector3(0, 0, 0);
+            normal[1] = (bn >= 0 && bn < normals.size()) ? normals.get(bn) : new Vector3(0, 0, 0);
+            normal[2] = (cn >= 0 && cn < normals.size()) ? normals.get(cn) : new Vector3(0, 0, 0);
         }
         if (uvs.size()>=1) {
             Vector3[] us={uvs.get(at), uvs.get(bt), uvs.get(ct)};
