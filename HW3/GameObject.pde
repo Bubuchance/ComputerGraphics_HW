@@ -11,7 +11,8 @@ public class GameObject {
     GameObject(String fname) {
         transform = new Transform();
         setMesh(fname);
-        String[] sn = fname.split("\\\\");
+        // 修正：原本只用 Windows 的反斜線切路徑，Mac / Linux 上名稱會變成完整路徑
+        String[] sn = fname.split("[\\\\/]");
         name = sn[sn.length - 1].substring(0, sn[sn.length - 1].length() - 4);
         shader = new Shader(new DepthVertexShader(), new DepthFragmentShader());
     }
