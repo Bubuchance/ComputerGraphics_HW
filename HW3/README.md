@@ -16,7 +16,17 @@
 
 ## 執行截圖
 
-![screenshot](screenshot.png)
+**1. 線框模式（Debug 開啟）**：黑色線框是每個三角形的邊，背對相機的三角形已被背面剔除，不會畫出線框。
+
+![wireframe](wireframe.png)
+
+**2. 深度著色（Debug 關閉）**：每個像素依深度填入灰階顏色，離相機越近顏色越深。
+
+![depth](depth.png)
+
+**3. Bonus：3D 裁剪**：把相機拉近到兔子超出畫面，線框在畫布邊界被正確切掉，不會畫到畫布外面。
+
+![clipping](clipping.png)
 
 ## 操作方式
 
