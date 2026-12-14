@@ -72,14 +72,14 @@ void cameraControl(){
     //   鍵盤：A / D 左右繞、W / S 上下繞、Q / E 拉近拉遠
     //   滑鼠：在畫布上拖曳旋轉，滾輪（觸控板兩指上下滑）拉近拉遠
     float rotSpeed = 0.03;
-    float zoomSpeed = 0.2;
+    float zoomSpeed = 0.03;   // 每次拉近 / 拉遠 3%，小模型和大模型都好操作
     if (keyPressed) {
         if (key == 'a' || key == 'A') camYaw -= rotSpeed;
         if (key == 'd' || key == 'D') camYaw += rotSpeed;
         if (key == 'w' || key == 'W') camPitch += rotSpeed;
         if (key == 's' || key == 'S') camPitch -= rotSpeed;
-        if (key == 'q' || key == 'Q') camDistance -= zoomSpeed;
-        if (key == 'e' || key == 'E') camDistance += zoomSpeed;
+        if (key == 'q' || key == 'Q') camDistance *= 1 - zoomSpeed;
+        if (key == 'e' || key == 'E') camDistance *= 1 + zoomSpeed;
     }
     boolean inCanvas = mouseX > renderer_size.x && mouseX < renderer_size.z
                     && mouseY > renderer_size.y && mouseY < renderer_size.w;
@@ -89,7 +89,7 @@ void cameraControl(){
     }
 
     camPitch = constrain(camPitch, -1.5, 1.5);   // 不要轉到正上方或正下方
-    camDistance = max(camDistance, 0.5);
+    camDistance = max(camDistance, 0.05);   // 可以拉得很近，小模型（例如 bunny）也看得清楚
 
     // 球座標 → 直角座標（yaw = pitch = 0 時就是原本的 (0, 0, -10)）
     cam_position = new Vector3(

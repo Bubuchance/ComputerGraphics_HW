@@ -82,15 +82,15 @@ void cameraControl() {
     // 這一版的相機是 GameObject，所以改的是相機的 transform，
     // engine 每一幀會用 setPositionOrientation() 套用。
     float rotSpeed = 0.03;
-    float zoomSpeed = 0.5;
+    float zoomSpeed = 0.03;   // 每次拉近 / 拉遠 3%，小模型和大模型都好操作
     boolean moved = false;
     if (keyPressed) {
         if (key == 'a' || key == 'A') { camYaw -= rotSpeed; moved = true; }
         if (key == 'd' || key == 'D') { camYaw += rotSpeed; moved = true; }
         if (key == 'w' || key == 'W') { camPitch += rotSpeed; moved = true; }
         if (key == 's' || key == 'S') { camPitch -= rotSpeed; moved = true; }
-        if (key == 'q' || key == 'Q') { camDistance -= zoomSpeed; moved = true; }
-        if (key == 'e' || key == 'E') { camDistance += zoomSpeed; moved = true; }
+        if (key == 'q' || key == 'Q') { camDistance *= 1 - zoomSpeed; moved = true; }
+        if (key == 'e' || key == 'E') { camDistance *= 1 + zoomSpeed; moved = true; }
     }
     boolean inCanvas = mouseX > renderer_size.x && mouseX < renderer_size.z
                     && mouseY > renderer_size.y && mouseY < renderer_size.w;
@@ -103,7 +103,7 @@ void cameraControl() {
     if (!moved) return;
 
     camPitch = constrain(camPitch, -1.5, 1.5);
-    camDistance = max(camDistance, 1);
+    camDistance = max(camDistance, 0.05);   // 可以拉得很近，小模型（例如 bunny）也看得清楚
 
     // 相機 view 矩陣是 RotX(pitch) × RotY(yaw) × Trans(-position)，
     // 要讓相機看向原點，位置就放在「看的方向的反方向」距離 camDistance 處
